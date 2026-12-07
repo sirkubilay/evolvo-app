@@ -2,6 +2,9 @@ import { Trophy, X, BarChart2, HelpCircle, Calendar as CalendarIcon, Medal, Swor
 import { isNative } from '../../lib/native';
 import { Logo } from '../Logo';
 
+// Derleme anında android/app/build.gradle'dan gelir (vite.config.js → __APP_VERSION__)
+const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
+
 const Toggle = ({ on, onToggle, color = 'bg-green-500' }) => (
   <button onClick={onToggle} className={`w-12 h-6 rounded-full relative transition-colors ${on ? color : 'bg-gray-400'}`}>
     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${on ? 'right-1' : 'left-1'}`} />
@@ -79,6 +82,9 @@ export const SideMenu = ({ isOpen, onClose, toggleModal, settings, theme, user, 
                </button>
              </div>
            </div>
+           {APP_VERSION && (
+             <p className="text-center text-[11px] font-medium text-white/35 pt-1 pb-2">Sürüm {APP_VERSION}</p>
+           )}
         </div>
       </div>
     </>

@@ -17,6 +17,9 @@ admin.initializeApp();
 
 // --- Firestore Veritabanı Referansı ---
 const db = admin.firestore();
+
+// Uygulamadaki PREMIUM_AVATARS (src/data/constants.js) ile aynı kimlikler
+const PREMIUM_AVATAR_IDS = new Set(["p_tilki", "p_robot", "p_ejder", "p_astronot", "p_hayalet", "p_baykus", "p_anka", "p_kedi"]);
 const { botsForDay, botsForPeriod, mergeWithBots, isBotName } = require("./bots");
 
 // Sözlük dosyalarında eksik olan kelimeler (ör. "dart") için canlı TDK kontrolü.
@@ -52,7 +55,7 @@ const { parsePuzzleId, puzzleIdFor, weekIdOf, monthIdOf, trToday, daysOfPeriod, 
 exports.saveScore = onCall(async (request) => {
     const data = request.data;
     // hintsUsed parametresini ekledik
-    const { playerName, uid, wordHistory, time, puzzleId, dateString, avatar, recaptchaToken, hintsUsed } = data;
+    const { playerName, uid, wordHistory, time, puzzleId, dateString, avatar, avatarId, recaptchaToken, hintsUsed } = data;
     if (typeof playerName !== "string" || !playerName.trim() || playerName.length > 30) {
         throw new HttpsError("invalid-argument", "Geçersiz oyuncu adı.");
     }
@@ -168,6 +171,8 @@ exports.saveScore = onCall(async (request) => {
     // --- 4. KAYIT ---
     const lowerCasePlayerName = playerName.toLowerCase();
     const userAvatar = avatar || '👤';
+    // Hareketli (ücretli) avatar kimliği; bilinmeyen değer kaydedilmez
+    const userAvatarId = PREMIUM_AVATAR_IDS.has(avatarId) ? avatarId : null;
     const scoresCol = db.collection("scores");
 
     const q = scoresCol.where("puzzleId", "==", scorePuzzleId).where("lowerCaseName", "==", lowerCasePlayerName).limit(1);
@@ -186,7 +191,8 @@ exports.saveScore = onCall(async (request) => {
         name: playerName,
         lowerCaseName: lowerCasePlayerName,
         uid: uid,
-        avatar: userAvatar
+        avatar: userAvatar,
+        avatarId: userAvatarId
     };
     const batch = db.batch();
     batch.set(scoresCol.doc(), {
@@ -194,6 +200,7 @@ exports.saveScore = onCall(async (request) => {
         lowerCaseName: lowerCasePlayerName,
         uid: uid,
         avatar: userAvatar,
+        avatarId: userAvatarId,
         steps: steps,
         time: time,
         score: calculatedScore,
@@ -318,7 +325,7 @@ exports.getLeaderboard = onCall(async (request) => {
             if (scoreData && scoreData.score !== undefined && scoreData.time !== undefined && scoreData.steps !== undefined && scoreData.name) {
                 const currentEntry = {
                     rank: rank, name: scoreData.name, score: scoreData.score,
-                    steps: scoreData.steps, time: scoreData.time,avatar: scoreData.avatar || '👤',
+                    steps: scoreData.steps, time: scoreData.time,avatar: scoreData.avatar || '👤', avatarId: scoreData.avatarId || null,
                 };
                 topScores.push(currentEntry);
                 if (currentPlayerNameLower && scoreData.lowerCaseName === currentPlayerNameLower) {
@@ -442,6 +449,7 @@ exports.getAggregateLeaderboard = onCall(async (request) => {
                 gamesPlayed: data.gamesPlayed,
                 lowerCaseName: data.lowerCaseName,
                 avatar: data.avatar || '👤',
+                avatarId: data.avatarId || null,
             });
         });
 
@@ -937,7 +945,7 @@ exports.getFriendsLeaderboard = onCall(async (request) => {
             const qs = await db.collection("scores").where("puzzleId", "==", puzzleId).where("lowerCaseName", "in", chunk).get();
             qs.forEach((d) => {
                 const s = d.data();
-                rows.push({ name: s.name, lowerCaseName: s.lowerCaseName, score: s.score, time: s.time, steps: s.steps, avatar: s.avatar || "👤" });
+                rows.push({ name: s.name, lowerCaseName: s.lowerCaseName, score: s.score, time: s.time, steps: s.steps, avatar: s.avatar || "👤", avatarId: s.avatarId || null });
             });
         }
         rows.sort((a, b) => b.score - a.score || a.time - b.time);
@@ -948,7 +956,7 @@ exports.getFriendsLeaderboard = onCall(async (request) => {
         docs.forEach((d) => {
             if (!d.exists) return;
             const s = d.data();
-            rows.push({ name: s.name, lowerCaseName: s.lowerCaseName, score: s.score, gamesPlayed: s.gamesPlayed, avatar: s.avatar || "👤" });
+            rows.push({ name: s.name, lowerCaseName: s.lowerCaseName, score: s.score, gamesPlayed: s.gamesPlayed, avatar: s.avatar || "👤", avatarId: s.avatarId || null });
         });
         rows.sort((a, b) => b.score - a.score);
     }
@@ -1054,7 +1062,7 @@ async function migratePlayerName(uid, oldName, newName) {
         if (!snap.exists) return;
         const s = snap.data();
         if (s.uid && s.uid !== uid) return; // isim başka bir oyuncuya geçmiş; ona dokunma
-        const m = merged.get(pairs[i].pid) || { score: 0, gamesPlayed: 0, avatar: s.avatar };
+        const m = merged.get(pairs[i].pid) || { score: 0, gamesPlayed: 0, avatar: s.avatar, avatarId: s.avatarId || null };
         m.score += s.score || 0;
         m.gamesPlayed += s.gamesPlayed || 0;
         merged.set(pairs[i].pid, m);
@@ -1068,6 +1076,7 @@ async function migratePlayerName(uid, oldName, newName) {
             lowerCaseName: newLower,
             uid,
             avatar: m.avatar || '👤',
+            avatarId: m.avatarId || null,
         }, { merge: true }));
     }
 

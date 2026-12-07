@@ -4,6 +4,7 @@ import { getStorePrices, purchaseRemoveAds, purchaseHintPack } from '../../lib/m
 import { useHintWallet } from '../../lib/hints';
 import { HINT_PACKS, REMOVE_ADS_PRODUCT_ID } from '../../data/constants';
 import { StarterOfferCard } from '../StarterOffer';
+import { PremiumAvatarShop } from '../PremiumAvatarShop';
 
 const PACK_STYLE = {
   hints_5: { label: '5 İpucu', tag: null },
@@ -87,6 +88,11 @@ export const StoreModal = ({ isOpen, onClose, adsRemoved, onAdsRemoved, theme, s
           </p>
         )}
         <p className="text-[11px] opacity-50 mb-6">İpuçları Evrim Yolu'nda kullanılır; her gün ilk girişte +1 hediye ipucu da gelir. Günlük bulmacada sıralama adil kalsın diye her bulmacada 1 ücretsiz ipucu var.</p>
+
+        {/* Hareketli karakterler */}
+        <h3 className="text-xs font-black uppercase tracking-widest opacity-70 mb-1">✨ Hareketli karakterler</h3>
+        <p className="text-[11px] opacity-60 mb-2.5">Profilinde ve sıralamada herkes görür. Seçmek için Profil sayfasına git.</p>
+        <PremiumAvatarShop showFeedback={showFeedback} className="mb-6" />
 
         {/* Reklamları kaldır */}
         <h3 className="text-xs font-black uppercase tracking-widest opacity-70 mb-2.5">Reklamları kaldır</h3>

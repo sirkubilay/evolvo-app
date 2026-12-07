@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { ZoneSceneBg, ZoneBannerArt, ZoneArtStyles } from '../components/ZoneArt';
+import { AvatarIcon } from '../components/PremiumAvatar';
 import { Play, X, Star, HelpCircle, CheckCircle2, ChevronLeft, Route as RouteIcon, Lock } from 'lucide-react';
 
 export const UnlimitedMenuPage = ({ onBack, progress, scores, userAvatar, setUserAvatar, onPlay }) => {
@@ -87,7 +88,7 @@ export const UnlimitedMenuPage = ({ onBack, progress, scores, userAvatar, setUse
                     <span className="text-base font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">EVRİM YOLU</span>
                 </div>
                 <button onClick={() => setShowAvatarSelect(true)} className="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 border border-white/20 text-2xl hover:scale-105 transition-transform">
-                    {userAvatar.icon}
+                    <AvatarIcon avatar={userAvatar} />
                 </button>
             </header>
 
@@ -191,7 +192,7 @@ export const UnlimitedMenuPage = ({ onBack, progress, scores, userAvatar, setUse
                                                 >
                                                     {isCurrent && (
                                                         <div className="absolute -top-12 animate-bounce text-4xl drop-shadow-[0_8px_8px_rgba(0,0,0,0.6)] z-20">
-                                                            {userAvatar.icon}
+                                                            <AvatarIcon avatar={userAvatar} />
                                                         </div>
                                                     )}
                                                     {isBeaten     ? <CheckCircle2 size={18} className="text-white/60" />

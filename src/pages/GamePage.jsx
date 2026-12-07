@@ -204,7 +204,8 @@ useEffect(() => {
                  time: Number(timer),
                  puzzleId: puzzleIdOf(puzzleData),
                  dateString: puzzleIdOf(puzzleData),
-                 avatar: userAvatar.icon,          
+                 avatar: userAvatar.icon,
+                 avatarId: userAvatar.premium ? userAvatar.id : null,
                  hintsUsed: hintsUsed,
                  score: score, // Puanı da gönderiyoruz
                  recaptchaToken: recaptchaToken 

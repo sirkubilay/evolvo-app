@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithCredential, GoogleAuthProvider, sig
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { Capacitor } from '@capacitor/core';
 import { Play, Trophy, Menu, X, Star, ShoppingBag, CheckCircle2, AlertCircle, Loader2, Route as RouteIcon } from 'lucide-react';
-import { AVATARS, generateRandomName, THEMES, COLOR_BLIND_THEME, GOOGLE_WEB_CLIENT_ID } from './data/constants';
+import { AVATARS, PREMIUM_AVATAR_BY_ID, generateRandomName, THEMES, COLOR_BLIND_THEME, GOOGLE_WEB_CLIENT_ID } from './data/constants';
 import { app } from './firebase';
 import { setAnalyticsUser } from './lib/analytics';
 import { MountainMini } from './components/MountainMini';
@@ -40,8 +40,10 @@ import { existsInTdk, flattenTr } from './lib/tdk';
 import { soundEnabled, setSoundEnabled } from './lib/sound';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { StoreModal } from './components/modals/StoreModal';
+import { AvatarIcon } from './components/PremiumAvatar';
+import { useOwnedAvatars } from './lib/useOwnedAvatars';
 import { recordUnlimitedSolved, claimDailyHintGift } from './lib/hints';
-import { initMonetization, adsRemoved, needsPrivacyOptions, showPrivacyOptions, maybeShowInterstitial, recoverHintPurchases } from './lib/monetization';
+import { ownedAvatarIds, initMonetization, adsRemoved, needsPrivacyOptions, showPrivacyOptions, maybeShowInterstitial, recoverHintPurchases } from './lib/monetization';
 import {
   scheduleReminders, maybeAskForReview, shouldAskNotifications, notificationsEnabled,
   enableNotifications, disableNotifications,
@@ -168,7 +170,15 @@ const handleStartUnlimited = async (length, level) => {
     }
   };
   // Tercihler artık cihazda kalıcı (önceden her açılışta sıfırlanıyordu)
-  const [userAvatar, setUserAvatarState] = useState(() => AVATARS.find(a => a.id === Number(readPref('evolvo_avatar_id'))) || AVATARS[0]);
+  const [chosenAvatar, setUserAvatarState] = useState(() => {
+    const saved = readPref('evolvo_avatar_id');
+    // Ücretli avatar sadece sahipliği hâlâ geçerliyse (iade vb. sonrası değil)
+    if (PREMIUM_AVATAR_BY_ID[saved]) return ownedAvatarIds().includes(saved) ? PREMIUM_AVATAR_BY_ID[saved] : AVATARS[0];
+    return AVATARS.find(a => a.id === Number(saved)) || AVATARS[0];
+  });
+  // Play'den sahiplik yenilenince seçili ücretli avatar artık sahiplenilmiyorsa varsayılan gösterilir
+  const ownedAvatars = useOwnedAvatars();
+  const userAvatar = chosenAvatar.premium && !ownedAvatars.includes(chosenAvatar.id) ? AVATARS[0] : chosenAvatar;
   const [darkMode, setDarkModeState] = useState(() => readPref('evolvo_dark') === '1');
   const [colorBlindMode, setColorBlindModeState] = useState(() => readPref('evolvo_colorblind') === '1');
   const [sozlukSeti, setSozlukSeti] = useState(new Set());
@@ -836,6 +846,7 @@ const handleStartUnlimited = async (length, level) => {
         username={username}
         userAvatar={userAvatar}
         onSelectAvatar={setUserAvatar}
+        showFeedback={showFeedback}
         stats={stats}
         onLogin={() => { toggleModal('profile', false); handleGoogleLogin(); }}
         onLogout={() => { toggleModal('profile', false); handleLogout(); }}
@@ -857,7 +868,7 @@ const handleStartUnlimited = async (length, level) => {
             {user ? (
               <div className="flex items-center gap-4">
                 <div onClick={() => toggleModal('profile', true)} className="flex items-center gap-2 cursor-pointer hover:bg-white/10 px-3 py-1.5 rounded-full transition-colors">
-                  <div className="text-xl">{userAvatar.icon}</div>
+                  <div className="text-xl"><AvatarIcon avatar={userAvatar} /></div>
                   <span className="font-bold text-sm text-green-400">{username}</span>
                 </div>
                 <button onClick={handleLogout} className={`${currentColors.btnSecondary} px-6 py-2 rounded-full font-bold shadow-lg transition-transform active:scale-95`}>
@@ -876,7 +887,7 @@ const handleStartUnlimited = async (length, level) => {
               aria-label="Profil"
               className="flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-white/10 border border-white/15 active:scale-95 transition-transform max-w-[150px]"
             >
-              <span className="w-8 h-8 rounded-full bg-black/30 flex items-center justify-center text-lg flex-none">{userAvatar.icon}</span>
+              <span className="w-8 h-8 rounded-full bg-black/30 flex items-center justify-center text-lg flex-none"><AvatarIcon avatar={userAvatar} size="2rem" /></span>
               <span className="text-xs font-bold truncate">{user ? username : 'Profil'}</span>
               {!user && <span className="w-2 h-2 rounded-full bg-yellow-400 flex-none" aria-label="İlerleme kaydedilmedi" />}
             </button>

@@ -92,13 +92,13 @@ async function main() {
         for (const pid of [weekIdOf(parsed.date), monthIdOf(parsed.date)]) {
             if (!expected.has(pid)) expected.set(pid, new Map());
             const players = expected.get(pid);
-            const p = players.get(lower) || { score: 0, gamesPlayed: 0, name, uid: s.uid || null, avatar: s.avatar || "👤", last: -1 };
+            const p = players.get(lower) || { score: 0, gamesPlayed: 0, name, uid: s.uid || null, avatar: s.avatar || "👤", avatarId: s.avatarId || null, last: -1 };
             if (p.uid && s.uid && p.uid !== s.uid && isRealUid(p.uid) && isRealUid(s.uid)) {
                 console.warn(`  ! ${pid}/${lower}: iki farklı hesap aynı isimde (${p.uid}, ${s.uid}); toplamlar birleşti.`);
             }
             p.score += s.score;
             p.gamesPlayed += 1;
-            if (at >= p.last) { p.last = at; p.avatar = s.avatar || p.avatar; if (isRealUid(s.uid)) p.uid = s.uid; }
+            if (at >= p.last) { p.last = at; p.avatar = s.avatar || p.avatar; p.avatarId = s.avatarId || null; if (isRealUid(s.uid)) p.uid = s.uid; }
             players.set(lower, p);
         }
     }
@@ -125,7 +125,7 @@ async function main() {
                 lines.push(`    ${p.name}: ${cur ? `${cur.score}P/${cur.gamesPlayed} oyun` : "yok"} → ${p.score}P/${p.gamesPlayed} oyun`);
                 writes.push((b) => b.set(db.doc(`leaderboards/${pid}/players/${lower}`), {
                     score: p.score, gamesPlayed: p.gamesPlayed, name: p.name, lowerCaseName: lower,
-                    uid: p.uid, avatar: p.avatar,
+                    uid: p.uid, avatar: p.avatar, avatarId: p.avatarId,
                 }));
             }
         }

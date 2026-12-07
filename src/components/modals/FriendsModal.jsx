@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, Users, Copy, Share2, UserPlus, Trash2, Loader2, Trophy, Gift } from 'lucide-react';
+import { AvatarIcon } from '../PremiumAvatar';
 import { claimPendingInviteHints, INVITE_REWARD } from '../../lib/invite';
 import {
   addFriend, friendErrorMessage, getFriends, getFriendsLeaderboard, inviteText, removeFriend,
@@ -136,7 +137,7 @@ export const FriendsModal = ({ isOpen, onClose, theme, user, username, puzzleId,
                         <div key={r.lowerCaseName} className={`flex items-center justify-between p-3 rounded-xl border ${isMe ? 'border-green-500/40 bg-green-500/10' : r.rank === 1 ? 'border-yellow-500/40 bg-yellow-500/10' : 'border-white/5 bg-white/5'}`}>
                           <div className="flex items-center gap-3 min-w-0">
                             <span className={`w-6 text-center font-black ${r.rank <= 3 ? 'text-yellow-400' : 'opacity-50'}`}>{r.rank === 1 ? <Trophy size={16} className="inline" /> : r.rank}</span>
-                            <span className="text-2xl">{r.avatar}</span>
+                            <span className="text-2xl"><AvatarIcon avatar={r.avatar} avatarId={r.avatarId} /></span>
                             <span className={`font-bold truncate ${isMe ? 'text-green-400' : ''}`}>{r.name}</span>
                           </div>
                           <span className="font-black whitespace-nowrap">{r.score} <span className="text-[10px] opacity-50">PUAN</span></span>

@@ -132,7 +132,7 @@ export const GOOGLE_WEB_CLIENT_ID = '64945678615-2ue4ldom23ghchbtgr59b5mnpg7olmu
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.altayinteractive.evolvo';
 // Uygulama Play'de herkese açık (üretim) olunca true yap: paylaşımlara Play linki eklenir.
 // Kapalı testteyken link testçi olmayanlara "bulunamadı" gösterir.
-export const PLAY_STORE_LIVE = false;
+export const PLAY_STORE_LIVE = true;
 // Kapalı teste katılım (opt-in) sayfası
 export const PLAY_TEST_OPTIN_URL = 'https://play.google.com/apps/testing/com.altayinteractive.evolvo';
 
@@ -167,3 +167,21 @@ export const REMOVE_ADS_PRODUCT_ID = 'remove_ads';
 // Başlangıç paketi: 25 ipucu + reklamsız. Tek seferlik (tüketilmez) ürün; ipuçları bitince 48 saat sunulur.
 export const STARTER_PACK = { id: 'starter_pack', count: 25 };
 export const STARTER_OFFER_HOURS = 48;
+
+// Hareketli (ücretli) avatarlar. Tek tek satılmaz: hepsi tek bir paketle açılır
+// (AVATAR_PACK_PRODUCT_ID, Play'de tek seferlik/tüketilmeyen ürün, ₺9,99).
+// icon: eski sürümlerde ve paylaşım kartında görünen yedek emoji.
+export const PREMIUM_AVATARS = [
+  { id: 'p_tilki', label: 'Neon Tilki', icon: '🦊' },
+  { id: 'p_robot', label: 'Harf Robotu', icon: '🤖' },
+  { id: 'p_ejder', label: 'Mini Ejder', icon: '🐲' },
+  { id: 'p_astronot', label: 'Astronot', icon: '🧑‍🚀' },
+  { id: 'p_hayalet', label: 'Neon Hayalet', icon: '👻' },
+  { id: 'p_baykus', label: 'Bilge Baykuş', icon: '🦉' },
+  { id: 'p_anka', label: 'Anka Kuşu', icon: '🔥' },
+  { id: 'p_kedi', label: 'Kozmik Kedi', icon: '🐱' },
+].map((a) => ({ ...a, premium: true }));
+export const PREMIUM_AVATAR_BY_ID = Object.fromEntries(PREMIUM_AVATARS.map((a) => [a.id, a]));
+export const AVATAR_PACK_PRODUCT_ID = 'avatar_paket';
+export const isPremiumAvatarId = (id) => typeof id === 'string' && Object.hasOwn(PREMIUM_AVATAR_BY_ID, id);
+

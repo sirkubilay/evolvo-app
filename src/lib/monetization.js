@@ -2,7 +2,7 @@
 import { AdMob, AdmobConsentStatus } from '@capacitor-community/admob';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { isNative } from './native';
-import { ADMOB, INTERSTITIAL_EVERY, REMOVE_ADS_PRODUCT_ID, HINT_PACKS, STARTER_PACK } from '../data/constants';
+import { ADMOB, INTERSTITIAL_EVERY, REMOVE_ADS_PRODUCT_ID, HINT_PACKS, STARTER_PACK, PREMIUM_AVATARS, AVATAR_PACK_PRODUCT_ID } from '../data/constants';
 import { addHints } from './hints';
 
 const ADS_REMOVED_KEY = 'evolvo_ads_removed';
@@ -94,6 +94,52 @@ export const maybeShowInterstitial = async () => {
   preloadInterstitial();
 };
 
+// ---------- Hareketli avatarlar (tek seferlik, tüketilmez) ----------
+// Tek ürün (paket) hepsini açar; sahiplik "Reklamları Kaldır" gibi Play'deki satın almalardan okunur.
+
+const OWNED_AVATARS_KEY = 'evolvo_owned_avatars';
+const AVATAR_PRODUCT_IDS = [AVATAR_PACK_PRODUCT_ID];
+const avatarListeners = new Set();
+
+/** Sahip olunan ücretli avatar kimlikleri (p_...). */
+export const ownedAvatarIds = () => {
+  try { return JSON.parse(pref.get(OWNED_AVATARS_KEY) || '[]'); } catch { return []; }
+};
+let ownedSnapshot = ownedAvatarIds();
+const setOwnedAvatars = (ids) => {
+  const next = [...new Set(ids)].sort();
+  if (next.join() === ownedSnapshot.join()) return;
+  ownedSnapshot = next;
+  pref.set(OWNED_AVATARS_KEY, JSON.stringify(next));
+  avatarListeners.forEach((fn) => fn());
+};
+/** useSyncExternalStore için */
+export const subscribeOwnedAvatars = (fn) => { avatarListeners.add(fn); return () => avatarListeners.delete(fn); };
+export const getOwnedAvatarsSnapshot = () => ownedSnapshot;
+
+const avatarsFromPurchases = (purchases) => {
+  const have = purchases.some((p) => p.productIdentifier === AVATAR_PACK_PRODUCT_ID && owned(p));
+  return have ? PREMIUM_AVATARS.map((a) => a.id) : [];
+};
+
+/** Karakter paketini satın alır. 'ok' | 'pending' | 'cancelled' | 'error' */
+export const purchaseAvatarPack = async () => {
+  if (!isNative()) return 'error';
+  try {
+    const tx = await NativePurchases.purchaseProduct({
+      productIdentifier: AVATAR_PACK_PRODUCT_ID,
+      productType: PURCHASE_TYPE.INAPP,
+      autoAcknowledgePurchases: true,
+    });
+    if (tx.purchaseState === '0') return 'pending';
+    setOwnedAvatars(PREMIUM_AVATARS.map((a) => a.id));
+    return 'ok';
+  } catch (e) {
+    const msg = String(e?.message || e).toLowerCase();
+    return msg.includes('cancel') ? 'cancelled' : 'error';
+  }
+};
+
 // ---------- Reklamları Kaldır ----------
 
 // Başlangıç paketi de reklamları kaldırır.
@@ -112,6 +158,7 @@ export const refreshPurchaseState = async () => {
     const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.INAPP });
     setAdsRemoved(ownsRemoveAds(purchases));
     pref.set(STARTER_OWNED_KEY, purchases.some((p) => p.productIdentifier === STARTER_PACK.id && owned(p)) ? '1' : '0');
+    setOwnedAvatars(avatarsFromPurchases(purchases));
   } catch { /* çevrimdışı: son bilinen durumu koru */ }
   return adsRemoved();
 };
@@ -153,7 +200,7 @@ export const restoreRemoveAds = async () => {
 /** { [ürünKimliği]: '₺29,90' } — Play'den güncel yerel fiyatlar. */
 export const getStorePrices = async () => {
   if (!isNative()) return {};
-  const ids = [REMOVE_ADS_PRODUCT_ID, STARTER_PACK.id, ...HINT_PACKS.map((p) => p.id)];
+  const ids = [REMOVE_ADS_PRODUCT_ID, STARTER_PACK.id, ...HINT_PACKS.map((p) => p.id), ...AVATAR_PRODUCT_IDS];
   try {
     const { products } = await NativePurchases.getProducts({ productIdentifiers: ids, productType: PURCHASE_TYPE.INAPP });
     return Object.fromEntries((products || []).map((p) => [p.identifier || p.productIdentifier, p.priceString]));

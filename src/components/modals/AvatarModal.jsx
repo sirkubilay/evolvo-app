@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { AVATARS } from '../../data/constants';
+import { AvatarIcon } from '../PremiumAvatar';
 
 export const AvatarModal = ({ isOpen, onClose, onSelect, theme, userAvatar, username }) => {
   if (!isOpen) return null;
@@ -13,7 +14,7 @@ export const AvatarModal = ({ isOpen, onClose, onSelect, theme, userAvatar, user
         
         {username && userAvatar && (
            <div className="flex flex-col items-center justify-center bg-black/20 rounded-2xl p-4 mb-6 border border-white/5 shadow-inner">
-              <div className="text-5xl mb-2 drop-shadow-lg">{userAvatar.icon}</div>
+              <div className="text-5xl mb-2 drop-shadow-lg"><AvatarIcon avatar={userAvatar} /></div>
               <span className="text-[10px] uppercase font-bold opacity-50 tracking-widest mb-1">Mevcut İsmin</span>
               <span className="font-black text-xl text-green-400 break-all text-center">{username}</span>
            </div>

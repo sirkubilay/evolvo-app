@@ -3,6 +3,8 @@ import { INVITE_REWARD } from '../../lib/invite';
 import { AVATARS } from '../../data/constants';
 import { StatsPanel } from './StatsModal';
 import { useHintWallet } from '../../lib/hints';
+import { AvatarIcon } from '../PremiumAvatar';
+import { PremiumAvatarShop } from '../PremiumAvatarShop';
 
 const maskEmail = (email) => {
   if (!email || !email.includes('@')) return '';
@@ -24,7 +26,7 @@ const GoogleG = () => (
  * Profil: avatar seçimi, kullanıcı adı, Google ile giriş / çıkış ve istatistikler.
  * Ana menüdeki profil düğmesinden açılır.
  */
-export const ProfileModal = ({ isOpen, onClose, theme, user, username, userAvatar, onSelectAvatar, stats = {}, onLogin, onLogout, onRename, onOpenFriends, onOpenAchievements }) => {
+export const ProfileModal = ({ isOpen, onClose, theme, user, username, userAvatar, onSelectAvatar, showFeedback, stats = {}, onLogin, onLogout, onRename, onOpenFriends, onOpenAchievements }) => {
   const wallet = useHintWallet();
   if (!isOpen) return null;
 
@@ -45,7 +47,7 @@ export const ProfileModal = ({ isOpen, onClose, theme, user, username, userAvata
           {/* Kimlik */}
           <div className="flex items-center gap-4">
             <div className="relative flex-none">
-              <div className="w-20 h-20 rounded-3xl bg-white/10 border-2 border-white/15 flex items-center justify-center text-5xl">{userAvatar.icon}</div>
+              <div className="w-20 h-20 rounded-3xl bg-white/10 border-2 border-white/15 flex items-center justify-center text-5xl overflow-hidden"><AvatarIcon avatar={userAvatar} size="4.5rem" /></div>
               <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-yellow-400 text-black flex items-center justify-center shadow"><Pencil size={13} strokeWidth={3} /></div>
             </div>
             <div className="min-w-0 flex-1">
@@ -103,8 +105,12 @@ export const ProfileModal = ({ isOpen, onClose, theme, user, username, userAvata
             <p className="mt-3 text-[11px] opacity-60 text-center">🎁 Giriş yapınca arkadaşlarını davet edip ipucu kazanabilirsin.</p>
           )}
 
+          {/* Hareketli (ücretli) karakterler */}
+          <h3 className="mt-5 text-xs font-black uppercase tracking-widest opacity-60 mb-2 flex items-center gap-1.5">✨ Hareketli karakterler</h3>
+          <PremiumAvatarShop selectedId={userAvatar.id} onSelect={onSelectAvatar} showFeedback={showFeedback} />
+
           {/* Avatar */}
-          <h3 className="mt-5 text-xs font-black uppercase tracking-widest opacity-60 mb-2">Avatar seç</h3>
+          <h3 className="mt-5 text-xs font-black uppercase tracking-widest opacity-60 mb-2">Ücretsiz avatarlar</h3>
           <div className="grid grid-cols-6 gap-2">
             {AVATARS.map((av) => {
               const active = av.id === userAvatar.id;

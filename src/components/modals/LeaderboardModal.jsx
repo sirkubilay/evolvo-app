@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Users, Loader2 } from 'lucide-react';
+import { AvatarIcon } from '../PremiumAvatar';
 
 // Günlük: o günün bulmacası; haftalık/aylık: günlük puanların toplamı.
 // defaultDifficulty: açık bulmaca 27–28 Kasım 2026'nın eski 'kolay' bulmacasıysa onun tablosu çekilir.
@@ -60,7 +61,7 @@ export const LeaderboardModal = ({ isOpen, onClose, theme, userAvatar, username,
                   return (
                     <div key={`${data.name}-${i}`} className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border ${me ? 'border-green-500/40 bg-green-500/10' : i === 0 ? 'bg-yellow-500/15 border-yellow-500/40' : 'border-white/5 bg-white/[0.04]'}`}>
                       <span className={`w-7 text-center font-black tabular-nums ${medal ? 'text-base' : 'text-sm opacity-60'}`}>{medal || data.rank || i + 1}</span>
-                      <span className="text-xl leading-none">{me ? userAvatar.icon : (data.avatar || '👤')}</span>
+                      <span className="text-xl leading-none">{me ? <AvatarIcon avatar={userAvatar} /> : <AvatarIcon avatar={data.avatar} avatarId={data.avatarId} />}</span>
                       <span className={`flex-1 min-w-0 truncate text-sm font-semibold ${me ? 'text-green-400' : 'text-white/90'}`}>{data.name}</span>
                       <span className="font-black text-sm tabular-nums text-white/90">{data.score}<span className="text-[10px] font-bold opacity-50 ml-0.5">P</span></span>
                     </div>
@@ -70,7 +71,7 @@ export const LeaderboardModal = ({ isOpen, onClose, theme, userAvatar, username,
                   <>
                     <div className="text-center leading-none py-0.5 opacity-30 text-xs tracking-widest">• • •</div>
                     <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-green-500/40 bg-green-500/10">
-                      <span className="text-xl leading-none">{userAvatar.icon}</span>
+                      <span className="text-xl leading-none"><AvatarIcon avatar={userAvatar} /></span>
                       <span className="flex-1 min-w-0 truncate text-sm font-semibold text-green-400"><b className="font-black text-white tabular-nums">{userScore.rank}.</b> {userScore.name}</span>
                       <span className="font-black text-sm tabular-nums text-white/90">{userScore.score}<span className="text-[10px] font-bold opacity-50 ml-0.5">P</span></span>
                     </div>
