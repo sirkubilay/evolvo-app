@@ -23,12 +23,15 @@ const setAdsRemoved = (on) => pref.set(ADS_REMOVED_KEY, on ? '1' : '0');
 
 const opts = (adId) => ({ adId, isTesting: ADMOB.USE_TEST_ADS });
 
+let interstitialLoading = false;
 const preloadInterstitial = async () => {
-  if (!canRequestAds || adsRemoved() || interstitialReady) return;
+  if (!canRequestAds || adsRemoved() || interstitialReady || interstitialLoading) return;
+  interstitialLoading = true;
   try {
     await AdMob.prepareInterstitial(opts(ADMOB.INTERSTITIAL_ID));
     interstitialReady = true;
   } catch { interstitialReady = false; }
+  finally { interstitialLoading = false; }
 };
 
 /**
@@ -42,16 +45,25 @@ export const initMonetization = () => {
     await refreshPurchaseState();
     try {
       await AdMob.initialize({ initializeForTesting: ADMOB.USE_TEST_ADS });
+    } catch (e) {
+      console.warn('AdMob başlatılamadı:', e);
+      return;
+    }
+    try {
       let info = await AdMob.requestConsentInfo();
       if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
         info = await AdMob.showConsentForm();
       }
       canRequestAds = info.canRequestAds;
       privacyOptionsRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
-      preloadInterstitial();
     } catch (e) {
-      console.warn('AdMob başlatılamadı:', e);
+      // İzin bilgisi alınamadı (ağ hatası, AdMob hesabı/uygulaması henüz onaylanmamış vb.).
+      // Uygulama yalnızca Türkiye'de dağıtılıyor ve AB izin mesajı yok: izin gerekmiyor, reklamları yine iste.
+      // Önceden bu durumda hiç reklam istenmiyordu.
+      console.warn('Reklam izin bilgisi alınamadı, reklamlar yine de isteniyor:', e);
+      canRequestAds = true;
     }
+    preloadInterstitial();
   })();
   return initPromise;
 };
@@ -84,6 +96,8 @@ export const maybeShowInterstitial = async () => {
   const count = Number(pref.get(LEVEL_COUNT_KEY) || 0) + 1;
   if (count < INTERSTITIAL_EVERY || !interstitialReady) {
     pref.set(LEVEL_COUNT_KEY, String(count));
+    // Açılıştaki yükleme başarısız olduysa (reklam yok, ağ yok) tekrar dene; yoksa oturum boyunca hiç geçiş reklamı çıkmaz.
+    if (!interstitialReady) preloadInterstitial();
     return;
   }
   pref.set(LEVEL_COUNT_KEY, '0');

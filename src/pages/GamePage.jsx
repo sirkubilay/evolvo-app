@@ -186,8 +186,11 @@ useEffect(() => {
         if (puzzleData.type === 'unlimited') {
             // 1. SINIRSIZ MOD: Firebase'e kaydetme, sadece yerel ilerlemeyi artır
             onUnlimitedWin(puzzleData.length, puzzleData.level, score, finalHistory.length - 1, timer);
+        } else if (puzzleData.type === 'custom') {
+            // 2. MEYDAN OKUMA: sıralamaya girmez. Sunucu bu bulmacaları reddettiği için kaydetmeye
+            //    çalışmak oyuncuya boşuna "Skor buluta kaydedilemedi" gösteriyordu.
         } else {
-            // 2. GÜNLÜK/ÖZEL MOD: Mevcut Firebase kayıt mantığı aynen kalsın
+            // 3. GÜNLÜK MOD: skor sunucuya kaydedilir
             try {
               if (!executeRecaptcha) {
                    console.error("reCAPTCHA henüz yüklenmedi!");
