@@ -63,7 +63,7 @@ export const PrivacyModal = ({ isOpen, onClose, theme }) => {
               <ul className="list-disc pl-5 mt-2 space-y-2">
                 <li><strong>Adil Oyun:</strong> Otomatik botlar, makrolar veya üçüncü parti yazılımlar kullanılarak liderlik tablosunun manipüle edilmesi yasaktır. Tespit edilen şüpheli skorlar sistemden silinir.</li>
                 <li><strong>Kullanıcı Adları:</strong> Nefret söylemi, küfür, ayrımcılık veya yasadışı içerik barındıran kullanıcı adları oluşturmak yasaktır. Bu tür hesaplar uyarısız engellenebilir.</li>
-                <li><strong>Sözlük Kaynağı:</strong> Oyun içi kelimeler ve anlamları Türk Dil Kurumu (TDK) Güncel Türkçe Sözlük altyapısından sağlanmaktadır. TDK'nın veri tabanındaki güncellemeler oyun içine yansıyabilir.</li>
+                <li><strong>Sözlük Kaynağı:</strong> Oyun içi kelimeler ve anlamları Türk Dil Kurumu (TDK) Güncel Türkçe Sözlük altyapısından sağlanmaktadır. TDK'nın veri tabanındaki güncellemeler oyun içine yansıyabilir. Bulmacalarda yaygın kelimeleri seçmek için FrequencyWords (Hermit Dave, OpenSubtitles 2018, CC BY-SA 4.0) kelime sıklığı listesinden yararlanılır.</li>
               </ul>
             </div>
           )}

@@ -83,7 +83,7 @@ export const SideMenu = ({ isOpen, onClose, toggleModal, settings, theme, user, 
              </div>
            </div>
            {APP_VERSION && (
-             <p className="text-center text-[11px] font-medium text-white/35 pt-1 pb-2">Sürüm {APP_VERSION}</p>
+             <p className="text-center text-[11px] font-medium text-white/35 pt-1 pb-2">Sürüm {APP_VERSION}<br />Kelime sıklığı: FrequencyWords (OpenSubtitles, CC BY-SA 4.0)</p>
            )}
         </div>
       </div>

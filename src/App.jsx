@@ -701,7 +701,7 @@ const handleStartUnlimited = async (length, level) => {
             <ul style={{paddingLeft:20,fontSize:14,lineHeight:1.7}}>
               <li style={{marginBottom:8}}><strong style={{color:'#e2e8f0'}}>Adil Oyun:</strong> Bot, makro veya üçüncü parti yazılım kullanımı yasaktır.</li>
               <li style={{marginBottom:8}}><strong style={{color:'#e2e8f0'}}>Kullanıcı Adları:</strong> Nefret söylemi, küfür veya ayrımcı içerik barındıran adlar yasaktır.</li>
-              <li style={{marginBottom:8}}><strong style={{color:'#e2e8f0'}}>Sözlük Kaynağı:</strong> Kelimeler TDK Güncel Türkçe Sözlük'ten alınmaktadır.</li>
+              <li style={{marginBottom:8}}><strong style={{color:'#e2e8f0'}}>Sözlük Kaynağı:</strong> Kelimeler TDK Güncel Türkçe Sözlük'ten alınmaktadır. Yaygın kelime seçimi: FrequencyWords (Hermit Dave, OpenSubtitles 2018, CC BY-SA 4.0).</li>
             </ul>
           </section>
 
