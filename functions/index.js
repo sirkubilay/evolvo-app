@@ -568,10 +568,52 @@ function sozlukYukle(harfSayisi) {
 }
 
 /**
+ * Bulmacada kullanılacak "bilinen kelimeler" (bilinen_N_harfli.txt): TDK sözlüğü ∩ en sık 30 bin kelime
+ * (FrequencyWords tr_50k, OpenSubtitles 2018, CC-BY-SA-4.0); çekimli halleri, özel adları ve kaba sözleri ayıklanmış.
+ * Yalnızca bulmaca ÜRETİMİNDE kullanılır; oyuncunun yazdığı kelimeler yine tam TDK sözlüğüyle kontrol edilir.
+ * Dosya yoksa veya çok kısaysa null döner (eski usul tam sözlükten üretilir).
+ */
+function bilinenYukle(harfSayisi, tamSozluk) {
+    try {
+        const dosya = path.join(__dirname, `bilinen_${harfSayisi}harfli.txt`);
+        const kume = new Set(fs.readFileSync(dosya, 'utf-8').split(/\r?\n/).map(k => duz(k.trim())).filter(k => tamSozluk.has(k)));
+        return kume.size >= 100 ? kume : null;
+    } catch (e) {
+        logger.warn(`bilinen_${harfSayisi}harfli.txt okunamadı; tam sözlük kullanılacak.`, e);
+        return null;
+    }
+}
+
+/** Tam sözlükte başlangıçtan maxAdim'e kadar BFS uzaklıkları. */
+function bfsUzaklik(baslangic, sozluk, maxAdim) {
+    const uzaklik = new Map([[baslangic, 0]]);
+    const kuyruk = [baslangic];
+    for (let i = 0; i < kuyruk.length; i++) {
+        const kelime = kuyruk[i];
+        const d = uzaklik.get(kelime);
+        if (d >= maxAdim) continue;
+        const harfler = kelime.split('');
+        for (let j = 0; j < harfler.length; j++) {
+            const orijinal = harfler[j];
+            for (const harf of ALFABE) {
+                if (harf === orijinal) continue;
+                harfler[j] = harf;
+                const komsu = harfler.join('');
+                if (sozluk.has(komsu) && !uzaklik.has(komsu)) { uzaklik.set(komsu, d + 1); kuyruk.push(komsu); }
+            }
+            harfler[j] = orijinal;
+        }
+    }
+    return uzaklik;
+}
+
+/**
  * BFS ile başlangıçtan en kısa uzaklığı [minAdim, maxAdim] aralığında olan bir hedef seçer.
  * BFS uzaklığı = optimal adım sayısı (daha kısa bir yol olamaz).
+ * tamSozluk verilirse `sozluk` bilinen kelimelerdir: başlangıç, bitiş ve çözüm yolu onlardan seçilir,
+ * ama optimal adım tam sözlükteki en kısa yolla aynı olmalı (oyuncu nadir bir kelimeyle kısaltamasın).
  */
-function bulmacaUret(sozluk, harfSayisi, minAdim, maxAdim, maxDeneme = 30) {
+function bulmacaUret(sozluk, harfSayisi, minAdim, maxAdim, maxDeneme = 30, tamSozluk = null) {
     const sozlukListesi = Array.from(sozluk);
     for (let deneme = 1; deneme <= maxDeneme; deneme++) {
         const baslangic = sozlukListesi[Math.floor(Math.random() * sozlukListesi.length)];
@@ -595,6 +637,12 @@ function bulmacaUret(sozluk, harfSayisi, minAdim, maxAdim, maxDeneme = 30) {
                     }
                 }
                 harfler[j] = orijinal;
+            }
+        }
+        if (tamSozluk) {
+            const tamUzaklik = bfsUzaklik(baslangic, tamSozluk, maxAdim);
+            for (const adim of Object.keys(adimGruplari)) {
+                adimGruplari[adim] = adimGruplari[adim].filter(k => tamUzaklik.get(k) === Number(adim));
             }
         }
         const gecerliAdimlar = [];
@@ -628,10 +676,14 @@ async function gunlukBulmacaHazirla(tarihStr, difficulty, { overwrite = false } 
     for (const harfSayisi of harfSirasi) {
         let sozluk;
         try { sozluk = sozlukYukle(harfSayisi); } catch (e) { logger.error(e.message); continue; }
-        const bulmaca = bulmacaUret(sozluk, harfSayisi, minAdim, maxAdim);
+        // Önce bilinen kelimelerden; olmazsa eski usul tam sözlükten
+        const bilinen = bilinenYukle(harfSayisi, sozluk);
+        let bulmaca = bilinen ? bulmacaUret(bilinen, harfSayisi, minAdim, maxAdim, 80, sozluk) : null;
+        const kaynak = bulmaca ? "bilinen" : "tam";
+        if (!bulmaca) bulmaca = bulmacaUret(sozluk, harfSayisi, minAdim, maxAdim);
         if (!bulmaca) continue;
         await ref.set({ ...bulmaca, zorluk: difficulty, createdAt: FieldValue.serverTimestamp() });
-        logger.info(`BAŞARILI: ${ref.id} (${difficulty}, ${bulmaca.optimal_adim} adım): ${bulmaca.baslangic} -> ${bulmaca.bitis}`);
+        logger.info(`BAŞARILI: ${ref.id} (${difficulty}, ${bulmaca.optimal_adim} adım, ${kaynak} kelimeler): ${bulmaca.baslangic} -> ${bulmaca.bitis}`);
         return { id: ref.id, status: "created" };
     }
     logger.error(`${ref.id} için uygun ${difficulty} bulmaca üretilemedi!`);
