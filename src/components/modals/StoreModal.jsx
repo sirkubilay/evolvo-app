@@ -38,7 +38,7 @@ export const StoreModal = ({ isOpen, onClose, adsRemoved, onAdsRemoved, theme, s
     const r = await purchaseRemoveAds();
     setBusy(null);
     if (r === 'ok') onAdsRemoved();
-    report(r, 'Teşekkürler! Bölüm arası reklamlar kaldırıldı 💛');
+    report(r, 'Teşekkürler! Reklamlar kaldırıldı 💛');
   };
 
   const buyPack = async (pack) => {
@@ -100,8 +100,8 @@ export const StoreModal = ({ isOpen, onClose, adsRemoved, onAdsRemoved, theme, s
           <div className="flex items-start gap-3 mb-3">
             <div className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 text-black flex items-center justify-center"><Ban size={22} /></div>
             <div>
-              <p className="font-black">Reklamsız Evrim Yolu</p>
-              <p className="text-xs opacity-70">Evrim Yolu'nda bölümler arasında çıkan reklamlar tamamen kalkar. Tek seferlik ödeme, abonelik yok.</p>
+              <p className="font-black">Reklamsız oyun</p>
+              <p className="text-xs opacity-70">Evrim Yolu'nda bölüm aralarında ve günlük bulmaca sonunda çıkan reklamlar tamamen kalkar. Tek seferlik ödeme, abonelik yok.</p>
             </div>
           </div>
           {adsRemoved ? (

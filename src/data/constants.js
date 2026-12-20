@@ -146,7 +146,7 @@ export const ADMOB = {
   INTERSTITIAL_ID: 'ca-app-pub-1031567725841036/6826858602',
 };
 // Sınırsız modda kaç bölümde bir geçiş reklamı gösterilsin
-export const INTERSTITIAL_EVERY = 3;
+export const INTERSTITIAL_EVERY = 2;
 // Bir günlük bulmacada reklamla kazanılabilecek en fazla ek ipucu
 export const MAX_BONUS_HINTS = 2;
 // --- İpuçları ---

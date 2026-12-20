@@ -46,7 +46,7 @@ export const StarterOfferCard = ({ onResult, disabled, className = '' }) => {
       <div className="flex items-center justify-between gap-2 mt-1">
         <div>
           <p className="font-black text-lg leading-tight flex items-center gap-1.5"><Lightbulb size={18} className="text-yellow-400" fill="currentColor" /> {STARTER_PACK.count} İpucu</p>
-          <p className="font-black text-sm leading-tight flex items-center gap-1.5 mt-0.5 text-green-300"><Ban size={15} /> + Reklamsız Evrim Yolu</p>
+          <p className="font-black text-sm leading-tight flex items-center gap-1.5 mt-0.5 text-green-300"><Ban size={15} /> + Reklamsız oyun</p>
         </div>
         <div className="text-right text-[11px] font-bold text-yellow-200 flex items-center gap-1"><Clock size={13} /> {fmt(left)}</div>
       </div>

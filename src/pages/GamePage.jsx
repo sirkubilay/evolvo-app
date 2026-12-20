@@ -19,7 +19,7 @@ import { Logo } from '../components/Logo';
 import { hapticTap, hapticMove, hapticError, isNative } from '../lib/native';
 import { shareImage, saveImage, shareLinks } from '../lib/share';
 import { drawShareCard } from '../lib/shareCard';
-import { watchRewardedAd } from '../lib/monetization';
+import { watchRewardedAd, maybeShowDailyInterstitial } from '../lib/monetization';
 import { PLAY_STORE_LIVE, PLAY_STORE_URL, SHARE_URL, MAX_BONUS_HINTS, DAILY_HINTS } from '../data/constants';
 import { dayKey } from '../lib/progress';
 import { trackEvent } from '../lib/analytics';
@@ -258,8 +258,13 @@ useEffect(() => {
       words: finalHistory.slice(1),
     });
     // Wordle gibi: günün bulmacası bitince istatistikler kendiliğinden açılır
+    // Günün bulmacası bitince günde bir kez geçiş reklamı, ardından istatistikler
     if (puzzleData.type === 'daily' && puzzleData.date === dayKey()) {
-      setTimeout(() => toggleModal('stats', true), 2200);
+      const today = dayKey();
+      setTimeout(async () => {
+        await maybeShowDailyInterstitial(today);
+        toggleModal('stats', true);
+      }, 2200);
     }
   };
 

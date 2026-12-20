@@ -108,6 +108,25 @@ export const maybeShowInterstitial = async () => {
   preloadInterstitial();
 };
 
+const DAILY_AD_DAY_KEY = 'evolvo_daily_ad_day';
+
+/**
+ * Günün bulmacası bitince günde bir kez geçiş reklamı (yüklenmişse; reklamsız sürümde hiç).
+ * dayKey: o günün anahtarı (YYYY-MM-DD); aynı gün ikinci kez gösterilmez.
+ */
+export const maybeShowDailyInterstitial = async (dayKey) => {
+  if (!isNative() || adsRemoved()) return;
+  if (pref.get(DAILY_AD_DAY_KEY) === dayKey) return;
+  await initMonetization();
+  if (!interstitialReady) { preloadInterstitial(); return; }
+  pref.set(DAILY_AD_DAY_KEY, dayKey);
+  interstitialReady = false;
+  try {
+    await AdMob.showInterstitial();
+  } catch { /* reklam yoksa oyun devam etsin */ }
+  preloadInterstitial();
+};
+
 // ---------- Hareketli avatarlar (tek seferlik, tüketilmez) ----------
 // Tek ürün (paket) hepsini açar; sahiplik "Reklamları Kaldır" gibi Play'deki satın almalardan okunur.
 
