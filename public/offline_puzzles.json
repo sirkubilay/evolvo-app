@@ -1,78 +1,69 @@
 {
   "4": [
     {
-      "start": "KALE",
-      "target": "VADİ",
-      "optimalSteps": 3,
+      "start": "AİLE",
+      "target": "HELE",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "KALE",
-        "VALE",
-        "VALİ",
-        "VADİ"
+        "AİLE",
+        "HİLE",
+        "HELE"
       ]
     },
     {
-      "start": "SAAT",
-      "target": "ÇALI",
-      "optimalSteps": 3,
+      "start": "İNCİ",
+      "target": "ÖNCE",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "SAAT",
-        "SALT",
-        "SALI",
-        "ÇALI"
+        "İNCİ",
+        "İNCE",
+        "ÖNCE"
       ]
     },
     {
-      "start": "LAPA",
-      "target": "GAGA",
-      "optimalSteps": 3,
+      "start": "UZAK",
+      "target": "UÇUK",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "LAPA",
-        "LAMA",
-        "GAMA",
-        "GAGA"
+        "UZAK",
+        "UÇAK",
+        "UÇUK"
       ]
     },
     {
-      "start": "DİRİ",
-      "target": "SUNU",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "FİLM",
+      "target": "KİLO",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "DİRİ",
-        "DİNİ",
-        "SİNİ",
-        "SUNİ",
-        "SUNU"
+        "FİLM",
+        "FİLO",
+        "KİLO"
       ]
     },
     {
-      "start": "PARA",
-      "target": "YURT",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "ALAN",
+      "target": "İMAN",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "PARA",
-        "KARA",
-        "KART",
-        "KURT",
-        "YURT"
+        "ALAN",
+        "AMAN",
+        "İMAN"
       ]
     },
     {
-      "start": "KARE",
-      "target": "VAİZ",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "AMİR",
+      "target": "ESİR",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "KARE",
-        "FARE",
-        "FARZ",
-        "FAİZ",
-        "VAİZ"
+        "AMİR",
+        "EMİR",
+        "ESİR"
       ]
     },
     {
@@ -2627,78 +2618,69 @@
   ],
   "5": [
     {
-      "start": "KAPAK",
-      "target": "LAYIK",
-      "optimalSteps": 3,
+      "start": "HAFTA",
+      "target": "PASTA",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "KAPAK",
-        "KAYAK",
-        "KAYIK",
-        "LAYIK"
+        "HAFTA",
+        "HASTA",
+        "PASTA"
       ]
     },
     {
-      "start": "ERGEN",
-      "target": "ÜRKEK",
-      "optimalSteps": 3,
+      "start": "ALÇAK",
+      "target": "ATMAK",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "ERGEN",
-        "ERKEN",
-        "ERKEK",
-        "ÜRKEK"
-      ]
-    },
-    {
-      "start": "UÇMAK",
-      "target": "ALÇAK",
-      "optimalSteps": 3,
-      "difficulty": "easy",
-      "solution": [
-        "UÇMAK",
-        "AÇMAK",
+        "ALÇAK",
         "ALMAK",
-        "ALÇAK"
+        "ATMAK"
       ]
     },
     {
-      "start": "KEMER",
-      "target": "KADİM",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "BAĞLI",
+      "target": "YAŞLI",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "KEMER",
-        "KEDER",
-        "KADER",
-        "KADİR",
-        "KADİM"
+        "BAĞLI",
+        "YAĞLI",
+        "YAŞLI"
       ]
     },
     {
-      "start": "KABİL",
-      "target": "KEDER",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "DİĞER",
+      "target": "MEĞER",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "KABİL",
-        "KABİR",
-        "KADİR",
-        "KADER",
-        "KEDER"
+        "DİĞER",
+        "DEĞER",
+        "MEĞER"
       ]
     },
     {
-      "start": "KAZAK",
-      "target": "MAYIN",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "ARABA",
+      "target": "AŞAMA",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "KAZAK",
-        "KAYAK",
-        "KAYIK",
-        "KAYIN",
-        "MAYIN"
+        "ARABA",
+        "ARAMA",
+        "AŞAMA"
+      ]
+    },
+    {
+      "start": "MADAM",
+      "target": "MADEN",
+      "optimalSteps": 2,
+      "difficulty": "easy",
+      "solution": [
+        "MADAM",
+        "MADEM",
+        "MADEN"
       ]
     },
     {
@@ -5253,78 +5235,69 @@
   ],
   "6": [
     {
-      "start": "SOYMAK",
-      "target": "YIKMAK",
-      "optimalSteps": 3,
+      "start": "PAHALI",
+      "target": "YARALI",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "SOYMAK",
-        "SOKMAK",
-        "SIKMAK",
-        "YIKMAK"
+        "PAHALI",
+        "PARALI",
+        "YARALI"
       ]
     },
     {
-      "start": "YAPILI",
-      "target": "BAKICI",
-      "optimalSteps": 3,
+      "start": "SAYGIN",
+      "target": "YANGIN",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "YAPILI",
-        "YAPICI",
-        "YAKICI",
-        "BAKICI"
+        "SAYGIN",
+        "YAYGIN",
+        "YANGIN"
       ]
     },
     {
-      "start": "KAYNAK",
-      "target": "YAPMAK",
-      "optimalSteps": 3,
+      "start": "KANSER",
+      "target": "KONSEY",
+      "optimalSteps": 2,
       "difficulty": "easy",
       "solution": [
-        "KAYNAK",
-        "KAYMAK",
-        "YAYMAK",
-        "YAPMAK"
+        "KANSER",
+        "KONSER",
+        "KONSEY"
       ]
     },
     {
-      "start": "YATMAK",
-      "target": "KAYNAR",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "İBADET",
+      "target": "İŞARET",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "YATMAK",
-        "KATMAK",
-        "KAYMAK",
-        "KAYNAK",
-        "KAYNAR"
+        "İBADET",
+        "İBARET",
+        "İŞARET"
       ]
     },
     {
-      "start": "GÜLMEK",
-      "target": "SEÇMEN",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "KAFTAN",
+      "target": "KAPLAN",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "GÜLMEK",
-        "GELMEK",
-        "GEÇMEK",
-        "SEÇMEK",
-        "SEÇMEN"
+        "KAFTAN",
+        "KAPTAN",
+        "KAPLAN"
       ]
     },
     {
-      "start": "YIKICI",
-      "target": "KALICI",
-      "optimalSteps": 4,
-      "difficulty": "medium",
+      "start": "TAKDİR",
+      "target": "TAKVİM",
+      "optimalSteps": 2,
+      "difficulty": "easy",
       "solution": [
-        "YIKICI",
-        "YAKICI",
-        "YAPICI",
-        "KAPICI",
-        "KALICI"
+        "TAKDİR",
+        "TAKDİM",
+        "TAKVİM"
       ]
     },
     {

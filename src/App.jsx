@@ -9,7 +9,8 @@ import { Capacitor } from '@capacitor/core';
 import { Play, Trophy, Menu, X, Star, ShoppingBag, CheckCircle2, AlertCircle, Loader2, Route as RouteIcon } from 'lucide-react';
 import { AVATARS, PREMIUM_AVATAR_BY_ID, generateRandomName, THEMES, COLOR_BLIND_THEME, GOOGLE_WEB_CLIENT_ID } from './data/constants';
 import { app } from './firebase';
-import { setAnalyticsUser } from './lib/analytics';
+import { setAnalyticsUser, trackEvent } from './lib/analytics';
+import { shouldStartTutorial, markTutorialStarted, TUTORIAL_LENGTH, TUTORIAL_LEVEL } from './lib/tutorial';
 import { MountainMini } from './components/MountainMini';
 import { SplashScreen } from './components/SplashScreen';
 import { GamePage } from './pages/GamePage';
@@ -120,8 +121,8 @@ const App = () => {
     });
   };
 
-const handleStartUnlimited = async (length, level) => {
-    await maybeShowInterstitial(); // her INTERSTITIAL_EVERY bölümde bir (reklamsız sürümde hiç)
+const handleStartUnlimited = async (length, level, { skipAd = false } = {}) => {
+    if (!skipAd) await maybeShowInterstitial(); // her INTERSTITIAL_EVERY bölümde bir (reklamsız sürümde hiç)
     setIsPuzzleLoading(true);
     try {
       const response = await fetch('/offline_puzzles.json');
@@ -627,6 +628,16 @@ const handleStartUnlimited = async (length, level) => {
     return () => clearTimeout(t);
   }, [showSplash]);
 
+  // İlk açılış: yeni oyuncu açılış animasyonundan sonra doğrudan öğretici bölüme (Evrim Yolu 4 harf 1. bölüm)
+  // gider. Bir kez başlatılır; oyuncu bölümden çıkarsa bir daha zorlanmaz (bölüme dönünce rehber yine görünür).
+  useEffect(() => {
+    if (showSplash || !showAppUi || currentPage !== 'landing' || !shouldStartTutorial(stats)) return;
+    markTutorialStarted();
+    trackEvent('tutorial_begin');
+    handleStartUnlimited(TUTORIAL_LENGTH, TUTORIAL_LEVEL, { skipAd: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSplash]);
+
   const achievementToast = (
     <AchievementToast
       achievement={unlockedQueue[0]}
@@ -790,6 +801,8 @@ const handleStartUnlimited = async (length, level) => {
           onBackToMap={() => setCurrentPage('unlimited_menu')}
           onNextLevel={(len, lvl) => handleStartUnlimited(len, lvl)}
           offlineProgress={offlineProgress}
+          offlineScores={offlineScores}
+          onPlayDaily={() => playDaily('zor')}
           fetchLeaderboard={fetchLeaderboard}
           leaderboardDifficulty={leaderboardDifficulty}
         />
@@ -926,7 +939,7 @@ const handleStartUnlimited = async (length, level) => {
                   onClick={() => playDaily('zor')}
                   className={`${currentColors.btnPrimary} w-full py-3.5 rounded-2xl font-black text-base tracking-wide flex items-center justify-center gap-2 transition-all active:scale-[0.97] shadow-lg shadow-green-900/30`}
                 >
-                  {played ? <CheckCircle2 size={18} /> : <Play fill="currentColor" size={18} />} HEMEN OYNA
+                  {played ? <CheckCircle2 size={18} /> : <Play fill="currentColor" size={18} />} GÜNLÜK BULMACA
                 </button>
               );
             })()}

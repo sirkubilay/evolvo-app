@@ -6,7 +6,7 @@ import { playSuccessSound, playErrorSound, playPopSound } from '../lib/sound';
 import { StarterOfferCard, starterOfferActive } from '../components/StarterOffer';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { Trash2, Trophy, Menu, X, Star, BarChart2, HelpCircle, Lightbulb, Delete, CheckCircle2, AlertCircle, Loader2, Book, ChevronLeft, ChevronRight as ChevronRightIcon, Copy, Share2, Twitter, MessageCircle, Download } from 'lucide-react';
+import { Trash2, Trophy, Menu, X, Star, BarChart2, HelpCircle, Lightbulb, Delete, CheckCircle2, AlertCircle, Loader2, Book, ChevronLeft, ChevronRight as ChevronRightIcon, Copy, Share2, Twitter, MessageCircle, Download, Play } from 'lucide-react';
 import { AchievementsModal } from '../components/modals/AchievementsModal';
 import { AvatarModal } from '../components/modals/AvatarModal';
 import { StatsModal } from '../components/modals/StatsModal';
@@ -24,12 +24,16 @@ import { PLAY_STORE_LIVE, PLAY_STORE_URL, SHARE_URL, MAX_BONUS_HINTS, DAILY_HINT
 import { dayKey } from '../lib/progress';
 import { trackEvent } from '../lib/analytics';
 import { useHintWallet, spendHint, addHints, startStarterOffer } from '../lib/hints';
+import { isTutorialPuzzle, tutorialStep } from '../lib/tutorial';
 
-export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,username,offlineProgress, userAvatar, setUserAvatar, theme, colors, toggleModal, modalState, settings, updateStats, puzzleData, onLoadPastPuzzle, user, onLogout, message, showFeedback, onLogin, checkTDK, leaderboardData, fetchLeaderboard, leaderboardDifficulty }) => {
+export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,username,offlineProgress, offlineScores, onPlayDaily, userAvatar, setUserAvatar, theme, colors, toggleModal, modalState, settings, updateStats, puzzleData, onLoadPastPuzzle, user, onLogout, message, showFeedback, onLogin, checkTDK, leaderboardData, fetchLeaderboard, leaderboardDifficulty }) => {
   // Yarım kalan oyun varsa kaldığı yerden başla (hamleler, ipuçları, kilitli satırlar)
   const [initialProgress] = useState(() => loadProgress(puzzleData));
   const [history, setHistory] = useState(() => initialProgress?.history || [puzzleData.start]);
   const [currentGuess, setCurrentGuess] = useState("");
+  // Öğretici (ilk açılış, Evrim Yolu 4 harf 1. bölüm): açılışta kural kartı, oyunda adım adım yönlendirme
+  const [isTutorial] = useState(() => isTutorialPuzzle(puzzleData, offlineScores));
+  const [tutorialIntro, setTutorialIntro] = useState(() => isTutorial && !initialProgress);
   // Boş satırda "Sil"e basınca son satırın altında "Satırı sil" onayı açılır
   const [pendingDelete, setPendingDelete] = useState(false);
   const [winningRowAnimation, setWinningRowAnimation] = useState(false);
@@ -65,6 +69,9 @@ export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,usernam
   
   const wordLength = puzzleData.start.length;
   const maxMoves = puzzleData.maxMoves || (puzzleData.optimalSteps ? puzzleData.optimalSteps + 5 : 15);
+  const coach = isTutorial && !isGameOver && !tutorialIntro ? tutorialStep(history, currentGuess, puzzleData.solution) : null;
+  const coachKey = coach?.kind === 'type' ? coach.key : coach?.kind === 'enter' ? 'Enter' : coach?.kind === 'fix' ? 'Backspace' : null;
+  const coachRing = 'relative z-10 ring-4 ring-yellow-400 animate-pulse';
   const { executeRecaptcha } = useGoogleReCaptcha();
   
   // Günlük bulmacada kolay/zor ayrı kimlikte; sınırsız modda eski anahtar (offline_X_Y) korunur
@@ -75,7 +82,7 @@ export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,usernam
   });
 
   useEffect(() => {
-    if (puzzleData.type === 'custom' || isGameOver) return;
+    if (puzzleData.type === 'custom' || isGameOver || tutorialIntro) return;
     const interval = setInterval(() => {
       setTimer(prev => {
         const nextTime = prev + 1;
@@ -84,7 +91,7 @@ export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,usernam
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isGameOver, puzzleData.type, timerKey]);
+  }, [isGameOver, puzzleData.type, timerKey, tutorialIntro]);
 
   const formatTime = (seconds) => {
     const m = Math.floor(seconds / 60);
@@ -186,6 +193,7 @@ useEffect(() => {
         if (puzzleData.type === 'unlimited') {
             // 1. SINIRSIZ MOD: Firebase'e kaydetme, sadece yerel ilerlemeyi artır
             onUnlimitedWin(puzzleData.length, puzzleData.level, score, finalHistory.length - 1, timer);
+            if (isTutorial) trackEvent('tutorial_complete');
         } else if (puzzleData.type === 'custom') {
             // 2. MEYDAN OKUMA: sıralamaya girmez. Sunucu bu bulmacaları reddettiği için kaydetmeye
             //    çalışmak oyuncuya boşuna "Skor buluta kaydedilemedi" gösteriyordu.
@@ -695,7 +703,7 @@ Sen de dene 👇`;
                   <div className="flex gap-1 sm:gap-1.5 z-10">
                      {[...Array(wordLength)].map((_, i) => (
                         <div key={i} 
-                          className={`w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center text-lg md:text-xl font-black rounded-lg border-2 ${winningRowAnimation ? 'animate-flip-correct shadow-green-500/30 shadow-lg' : (rowAnimation === 'shake' ? colors.errorBg + ' ' + colors.errorBorder : 'bg-white/5 border-white/10 shadow-inner')}`}
+                          className={`w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center text-lg md:text-xl font-black rounded-lg border-2 ${winningRowAnimation ? 'animate-flip-correct shadow-green-500/30 shadow-lg' : (rowAnimation === 'shake' ? colors.errorBg + ' ' + colors.errorBorder : 'bg-white/5 border-white/10 shadow-inner')} ${coach && coach.kind !== 'off' && i === coach.pos ? 'border-yellow-400' : ''}`}
                           style={winningRowAnimation ? { animationDelay: `${i * 150}ms` } : {}}
                         >
                            {isLoading && i === Math.floor(wordLength/2) ? <Loader2 className="animate-spin text-green-500" /> : (
@@ -728,6 +736,31 @@ Sen de dene 👇`;
       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mt-1">PUAN</p>
     </div>
 
+    {/* EVRİM YOLU: sonraki bölüm (öğreticide ayrıca günlük bulmaca) */}
+    {puzzleData.type === 'unlimited' && (() => {
+      const nextLevel = parseInt(puzzleData.level) + 1;
+      const isNextBoss = nextLevel % 10 === 0;
+      const isNextCompleted = offlineProgress[puzzleData.length] > nextLevel;
+      const canNext = nextLevel <= 200 && offlineProgress[puzzleData.length] >= nextLevel && !(isNextBoss && !isNextCompleted);
+      return (
+        <>
+          {isTutorial && (
+            <p className="text-sm font-bold text-yellow-200 mb-3">🎉 Harika! Oyunu öğrendin. Şimdi sıradaki bölüme geç ya da günün bulmacasını çöz.</p>
+          )}
+          {canNext && (
+            <button onClick={() => onNextLevel(puzzleData.length, nextLevel)} className={`w-full mb-2.5 py-4 rounded-xl font-black text-lg flex items-center justify-center gap-2 active:scale-95 transition-all ${colors.btnPrimary}`}>
+              SONRAKİ BÖLÜM <ChevronRightIcon size={22} />
+            </button>
+          )}
+          {isTutorial && onPlayDaily && (
+            <button onClick={onPlayDaily} className="w-full mb-2.5 py-3.5 rounded-xl font-black text-base bg-yellow-400 text-black flex items-center justify-center gap-2 active:scale-95 transition-all">
+              <Play size={18} fill="currentColor" /> GÜNLÜK BULMACA
+            </button>
+          )}
+        </>
+      );
+    })()}
+
     {/* PAYLAŞIM BUTONU */}
     <button
       onClick={openShare}
@@ -757,6 +790,22 @@ Sen de dene 👇`;
 
       {!isGameOver && (
         <div data-game-keyboard className={`fixed bottom-0 left-0 w-full ${settings.darkMode ? 'bg-black' : 'bg-[#001f3f]'} p-1 pb-2 border-t ${theme.panelBorder} z-30`}>
+           {coach && (
+             <div className="max-w-lg mx-auto mb-1.5 px-3 py-2 rounded-xl bg-yellow-400 text-black text-[13px] font-bold text-center leading-snug shadow-lg">
+               {coach.kind === 'off' ? (
+                 <>Her adımda sadece <b>1 harf</b> değiştir. Hedef: <b>{puzzleData.target}</b>. Takılırsan 💡 ipucuna bas.</>
+               ) : (
+                 <>
+                   <div className="text-[11px] font-black uppercase tracking-wider opacity-70 mb-0.5">
+                     {history.length}. adım: {coach.pos + 1}. harfi değiştir ({coach.from} → {coach.to})
+                   </div>
+                   {coach.kind === 'type' && <>Şimdi <b>{coach.word}</b> yaz: parlayan <b className="px-1.5 rounded bg-black text-yellow-300">{coach.key}</b> tuşuna bas</>}
+                   {coach.kind === 'enter' && <><b>{coach.word}</b> tamam! Göndermek için <b>ENTER</b>'a bas</>}
+                   {coach.kind === 'fix' && <>Yanlış harf yazıldı, <b>sil</b> tuşuna bas</>}
+                 </>
+               )}
+             </div>
+           )}
            <div className="max-w-lg mx-auto space-y-[6px] px-1">
               {keyboardRows.map((row, i) => (
                  <div key={i} className="flex justify-center gap-[5px]">
@@ -764,13 +813,13 @@ Sen de dene 👇`;
                    {row.map(key => {
                      const base = 'h-[54px] rounded-[5px] font-bold flex items-center justify-center select-none active:scale-95 transition-transform';
                      if (key === 'Enter') {
-                       return <button key={key} onClick={() => handleKeyPress('Enter')} className={`${base} flex-[1.5] text-[11px] tracking-wide ${colors.btnPrimary}`}>ENTER</button>;
+                       return <button key={key} onClick={() => handleKeyPress('Enter')} className={`${base} flex-[1.5] text-[11px] tracking-wide ${colors.btnPrimary} ${coachKey === 'Enter' ? coachRing : ''}`}>ENTER</button>;
                      }
                      if (key === 'Backspace') {
-                       return <button key={key} aria-label="Sil" onClick={() => handleKeyPress('Backspace')} className={`${base} flex-[1.5] ${theme.key} ${theme.keyText} hover:brightness-110`}><Delete size={22} /></button>;
+                       return <button key={key} aria-label="Sil" onClick={() => handleKeyPress('Backspace')} className={`${base} flex-[1.5] ${theme.key} ${theme.keyText} hover:brightness-110 ${coachKey === 'Backspace' ? coachRing : ''}`}><Delete size={22} /></button>;
                      }
                      return (
-                       <button key={key} onClick={() => handleKeyPress(key)} className={`${base} flex-1 text-[17px] ${theme.key} ${theme.keyText} hover:brightness-110`}>
+                       <button key={key} onClick={() => handleKeyPress(key)} className={`${base} flex-1 text-[17px] ${coachKey === key ? 'bg-yellow-400 text-black ' + coachRing : `${theme.key} ${theme.keyText}`} hover:brightness-110`}>
                          {key}
                        </button>
                      );
@@ -779,6 +828,32 @@ Sen de dene 👇`;
                  </div>
               ))}
            </div>
+        </div>
+      )}
+
+      {/* ÖĞRETİCİ: kural kartı (ilk açılış) */}
+      {tutorialIntro && (
+        <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-sm p-5">
+          <div className="w-full max-w-sm bg-[#0d1829] rounded-3xl p-6 border border-white/10 shadow-2xl text-center animate-in zoom-in duration-300">
+            <div className="text-4xl mb-2">👋</div>
+            <h3 className="font-black text-2xl uppercase italic mb-2">Evolvo'ya hoş geldin!</h3>
+            <p className="text-sm text-white/70 mb-4">Başlangıç kelimesinden hedef kelimeye ulaş.</p>
+            <div className="flex items-center justify-center gap-2 mb-4 font-black text-lg">
+              <span className="px-3 py-1.5 rounded-lg bg-blue-600">{puzzleData.start}</span>
+              <span className="opacity-60">→ … →</span>
+              <span className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/20">{puzzleData.target}</span>
+            </div>
+            <ul className="text-left text-sm space-y-2 mb-5 bg-white/5 rounded-2xl p-4">
+              <li>✏️ Her adımda <b>sadece 1 harf</b> değiştir.</li>
+              <li>📖 Her adım <b>anlamlı bir kelime</b> olmalı.</li>
+              <li>⌨️ Kelimeyi klavyeyle yaz, <b>ENTER</b>'a bas.</li>
+              <li>💡 Takılırsan sarı <b>ipucu</b> butonuna bas.</li>
+            </ul>
+            <p className="text-xs text-yellow-200/80 mb-4">İlk bölümde hangi tuşa basacağını biz göstereceğiz.</p>
+            <button onClick={() => setTutorialIntro(false)} className={`w-full py-4 rounded-xl font-black text-lg active:scale-95 transition-all ${colors.btnPrimary}`}>
+              HADİ BAŞLAYALIM
+            </button>
+          </div>
         </div>
       )}
 
