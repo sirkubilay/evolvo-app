@@ -72,6 +72,19 @@ export const GamePage = ({ onBack,onBackToMap,onUnlimitedWin,onNextLevel,usernam
   const coach = isTutorial && !isGameOver && !tutorialIntro ? tutorialStep(history, currentGuess, puzzleData.solution) : null;
   const coachKey = coach?.kind === 'type' ? coach.key : coach?.kind === 'enter' ? 'Enter' : coach?.kind === 'fix' ? 'Backspace' : null;
   const coachRing = 'relative z-10 ring-4 ring-yellow-400 animate-pulse';
+  // Ölçüm (GA4): hangi modda / bölümde oyuncu kaybettiğimizi görmek için ortak parametreler
+  const eventBase = {
+    mode: puzzleData.type === 'unlimited' ? 'unlimited' : puzzleData.type === 'custom' ? 'custom' : 'daily',
+    length: wordLength,
+    level: isUnlimited ? Number(puzzleData.level) || 0 : 0,
+    tutorial: isTutorial ? 1 : 0,
+  };
+  // Bölüm açıldı (bitmiş bir bölüm sadece sonuç ekranıyla açılıyorsa sayılmaz)
+  useEffect(() => {
+    if (localStorage.getItem(`evolvo_played_${progressId(puzzleData)}`)) return;
+    trackEvent('level_start', { ...eventBase, resumed: initialProgress ? 1 : 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { executeRecaptcha } = useGoogleReCaptcha();
   
   // Günlük bulmacada kolay/zor ayrı kimlikte; sınırsız modda eski anahtar (offline_X_Y) korunur
@@ -222,9 +235,11 @@ useEffect(() => {
                  recaptchaToken: recaptchaToken 
                });
                showFeedback("Skor Liderlik Tablosuna Kaydedildi! 🏆", "success");
+               trackEvent('score_saved', { logged_in: user ? 1 : 0 });
             } catch (err) {
                console.error("Skor kaydedilirken hata:", err);
                showFeedback("Skor buluta kaydedilemedi.", "error");
+               trackEvent('score_save_failed');
             }
         }
     } else {
@@ -236,10 +251,13 @@ useEffect(() => {
     const saveKey = progressId(puzzleData);
 
     trackEvent('game_end', {
-      mode: puzzleData?.type === 'unlimited' ? 'unlimited' : 'daily',
+      ...eventBase,
       win: didWin ? 1 : 0,
       hints: hintsUsed,
       score: score,
+      steps: finalHistory.length - 1,
+      optimal: puzzleData.optimalSteps || 0,
+      seconds: Number(timer) || 0,
     });
     localStorage.setItem(`evolvo_played_${saveKey}`, didWin ? 'won' : 'lost');
     localStorage.setItem(`evolvo_history_${saveKey}`, JSON.stringify(finalHistory));
@@ -283,9 +301,10 @@ const handleHint = async (e) => {
       return;
     }
     if (isGameOver) return;
+    if (hintsLeft > 0) trackEvent('hint_use', eventBase);
     if (hintsLeft <= 0) {
       if (isUnlimited) startStarterOffer();
-      if (canEarnHint || isUnlimited) setRewardSheetOpen(true);
+      if (canEarnHint || isUnlimited) { setRewardSheetOpen(true); trackEvent('reward_sheet_view', eventBase); }
       else showFeedback("Bu bulmacadaki ipucu hakkın bitti.", "info");
       return;
     }
@@ -362,7 +381,9 @@ const handleHint = async (e) => {
 
   const handleEarnHint = async () => {
     setRewardLoading(true);
+    trackEvent('rewarded_ad_request', eventBase);
     const ok = await watchRewardedAd();
+    trackEvent('rewarded_ad_result', { ...eventBase, ok: ok ? 1 : 0 });
     setRewardLoading(false);
     setRewardSheetOpen(false);
     if (ok) {
@@ -427,6 +448,7 @@ const handleHint = async (e) => {
 
       // --- İŞTE O KUSURSUZ GECİKMELİ KISIM ---
       const newHistory = [...history, currentGuess];
+      if (isTutorial) trackEvent('tutorial_step', { step: newHistory.length - 1 });
 
       if (currentGuess === puzzleData.target) {
         playSuccessSound();
@@ -850,7 +872,7 @@ Sen de dene 👇`;
               <li>💡 Takılırsan sarı <b>ipucu</b> butonuna bas.</li>
             </ul>
             <p className="text-xs text-yellow-200/80 mb-4">İlk bölümde hangi tuşa basacağını biz göstereceğiz.</p>
-            <button onClick={() => setTutorialIntro(false)} className={`w-full py-4 rounded-xl font-black text-lg active:scale-95 transition-all ${colors.btnPrimary}`}>
+            <button onClick={() => { setTutorialIntro(false); trackEvent('tutorial_intro_close'); }} className={`w-full py-4 rounded-xl font-black text-lg active:scale-95 transition-all ${colors.btnPrimary}`}>
               HADİ BAŞLAYALIM
             </button>
           </div>

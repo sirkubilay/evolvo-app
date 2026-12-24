@@ -4,6 +4,7 @@ import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { isNative } from './native';
 import { ADMOB, INTERSTITIAL_EVERY, REMOVE_ADS_PRODUCT_ID, HINT_PACKS, STARTER_PACK, PREMIUM_AVATARS, AVATAR_PACK_PRODUCT_ID } from '../data/constants';
 import { addHints } from './hints';
+import { trackEvent } from './analytics';
 
 const ADS_REMOVED_KEY = 'evolvo_ads_removed';
 const LEVEL_COUNT_KEY = 'evolvo_levels_since_ad';
@@ -103,6 +104,7 @@ export const maybeShowInterstitial = async () => {
   pref.set(LEVEL_COUNT_KEY, '0');
   interstitialReady = false;
   try {
+    trackEvent('ad_interstitial_show', { placement: 'unlimited' });
     await AdMob.showInterstitial();
   } catch { /* reklam yoksa oyun devam etsin */ }
   preloadInterstitial();
@@ -122,6 +124,7 @@ export const maybeShowDailyInterstitial = async (dayKey) => {
   pref.set(DAILY_AD_DAY_KEY, dayKey);
   interstitialReady = false;
   try {
+    trackEvent('ad_interstitial_show', { placement: 'daily' });
     await AdMob.showInterstitial();
   } catch { /* reklam yoksa oyun devam etsin */ }
   preloadInterstitial();
